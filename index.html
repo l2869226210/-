@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#3b82f6">
+  <title>恭喜你又活过了一天</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(180deg, #f0f7ff 0%, #e0f2fe 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      color: #1e293b;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      color: #1d4ed8;
+      margin-bottom: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(29, 78, 216, 0.1);
+    }
+
+    .setup-card, .result-card, .birthday-card, .festival-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 8px 32px rgba(59, 130, 246, 0.12);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .form-group input[type="date"],
+    .form-group input[type="number"],
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #dbeafe;
+      border-radius: 14px;
+      font-size: 16px;
+      color: #1e293b;
+      background: #fafcff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-group input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #e0e7ff;
+      color: #4338ca;
+      margin-top: 12px;
+      box-shadow: 0 2px 8px rgba(67, 56, 202, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: #c7d2fe;
+    }
+
+    .result-card, .birthday-card, .festival-card {
+      display: none;
+      text-align: center;
+    }
+
+    .result-card.active, .birthday-card.active, .festival-card.active {
+      display: block;
+    }
+
+    .setup-card.hidden {
+      display: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-item {
+      background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+      border-radius: 18px;
+      padding: 20px 12px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1d4ed8;
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .progress-section {
+      margin-top: 8px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #3b82f6;
+      border-radius: 7px;
+      transition: width 1s ease;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .quote {
+      margin-top: 24px;
+      padding: 18px;
+      background: #eff6ff;
+      border-radius: 14px;
+      font-size: 14px;
+      color: #3b82f6;
+      line-height: 1.7;
+      border-left: 4px solid #3b82f6;
+      text-align: left;
+    }
+
+    .quote-author {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: right;
+    }
+
+    .detail-stats {
+      margin-top: 20px;
+      text-align: left;
+      font-size: 14px;
+      color: #64748b;
+      line-height: 2.2;
+    }
+
+    .detail-stats span {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .emoji-banner {
+      font-size: 48px;
+      margin-bottom: 12px;
+      animation: bounce 2s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* 生日祝福页面 */
+    .birthday-card {
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .birthday-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .birthday-cake {
+      font-size: 72px;
+      margin-bottom: 16px;
+      animation: wobble 1s ease infinite;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .birthday-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: #d97706;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 8px rgba(217, 119, 6, 0.2);
+    }
+
+    .birthday-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 20px;
+    }
+
+    .birthday-message {
+      font-size: 16px;
+      color: #78350f;
+      line-height: 2;
+      margin-bottom: 24px;
+    }
+
+    .birthday-wish {
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .birthday-wish-text {
+      font-size: 15px;
+      color: #92400e;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .birthday-btn {
+      background: #f59e0b;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .birthday-btn:hover {
+      background: #d97706;
+    }
+
+    /* 节日祝福页面 */
+    .festival-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .festival-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .festival-emoji {
+      font-size: 72px;
+      margin-bottom: 16px;
+      animation: festivalBounce 1.5s ease infinite;
+    }
+
+    @keyframes festivalBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    .festival-title {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .festival-name-display {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      opacity: 0.85;
+    }
+
+    .festival-message {
+      font-size: 15px;
+      line-height: 2;
+      margin-bottom: 24px;
+    }
+
+    .festival-wish {
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .festival-wish-text {
+      font-size: 15px;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .festival-btn {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    /* 节日主题 - 春节 */
+    .festival-card.theme-spring {
+      background: linear-gradient(145deg, #fef2f2 0%, #fecaca 100%);
+    }
+    .festival-card.theme-spring .festival-title { color: #dc2626; text-shadow: 0 2px 8px rgba(220,38,38,0.15); }
+    .festival-card.theme-spring .festival-name-display { color: #991b1b; }
+    .festival-card.theme-spring .festival-message { color: #7f1d1d; }
+    .festival-card.theme-spring .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-spring .festival-wish-text { color: #991b1b; }
+    .festival-card.theme-spring .festival-btn { background: #dc2626; color: #fff; }
+    .festival-card.theme-spring .festival-btn:hover { background: #b91c1c; }
+
+    /* 节日主题 - 元宵 */
+    .festival-card.theme-lantern {
+      background: linear-gradient(145deg, #fefce8 0%, #fde047 100%);
+    }
+    .festival-card.theme-lantern .festival-title { color: #ca8a04; text-shadow: 0 2px 8px rgba(202,138,4,0.15); }
+    .festival-card.theme-lantern .festival-name-display { color: #854d0e; }
+    .festival-card.theme-lantern .festival-message { color: #713f12; }
+    .festival-card.theme-lantern .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-lantern .festival-wish-text { color: #854d0e; }
+    .festival-card.theme-lantern .festival-btn { background: #eab308; color: #fff; }
+    .festival-card.theme-lantern .festival-btn:hover { background: #ca8a04; }
+
+    /* 节日主题 - 清明 */
+    .festival-card.theme-qingming {
+      background: linear-gradient(145deg, #f0fdf4 0%, #bbf7d0 100%);
+    }
+    .festival-card.theme-qingming .festival-title { color: #16a34a; text-shadow: 0 2px 8px rgba(22,163,74,0.15); }
+    .festival-card.theme-qingming .festival-name-display { color: #166534; }
+    .festival-card.theme-qingming .festival-message { color: #14532d; }
+    .festival-card.theme-qingming .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-qingming .festival-wish-text { color: #166534; }
+    .festival-card.theme-qingming .festival-btn { background: #22c55e; color: #fff; }
+    .festival-card.theme-qingming .festival-btn:hover { background: #16a34a; }
+
+    /* 节日主题 - 端午 */
+    .festival-card.theme-dragon {
+      background: linear-gradient(145deg, #ecfeff 0%, #a5f3fc 100%);
+    }
+    .festival-card.theme-dragon .festival-title { color: #0891b2; text-shadow: 0 2px 8px rgba(8,145,178,0.15); }
+    .festival-card.theme-dragon .festival-name-display { color: #155e75; }
+    .festival-card.theme-dragon .festival-message { color: #164e63; }
+    .festival-card.theme-dragon .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-dragon .festival-wish-text { color: #155e75; }
+    .festival-card.theme-dragon .festival-btn { background: #06b6d4; color: #fff; }
+    .festival-card.theme-dragon .festival-btn:hover { background: #0891b2; }
+
+    /* 节日主题 - 七夕 */
+    .festival-card.theme-qixi {
+      background: linear-gradient(145deg, #fdf2f8 0%, #f9a8d4 100%);
+    }
+    .festival-card.theme-qixi .festival-title { color: #db2777; text-shadow: 0 2px 8px rgba(219,39,119,0.15); }
+    .festival-card.theme-qixi .festival-name-display { color: #9d174d; }
+    .festival-card.theme-qixi .festival-message { color: #831843; }
+    .festival-card.theme-qixi .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-qixi .festival-wish-text { color: #9d174d; }
+    .festival-card.theme-qixi .festival-btn { background: #ec4899; color: #fff; }
+    .festival-card.theme-qixi .festival-btn:hover { background: #db2777; }
+
+    /* 节日主题 - 中秋 */
+    .festival-card.theme-midautumn {
+      background: linear-gradient(145deg, #fffbeb 0%, #fcd34d 100%);
+    }
+    .festival-card.theme-midautumn .festival-title { color: #d97706; text-shadow: 0 2px 8px rgba(217,119,6,0.15); }
+    .festival-card.theme-midautumn .festival-name-display { color: #92400e; }
+    .festival-card.theme-midautumn .festival-message { color: #78350f; }
+    .festival-card.theme-midautumn .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-midautumn .festival-wish-text { color: #92400e; }
+    .festival-card.theme-midautumn .festival-btn { background: #f59e0b; color: #fff; }
+    .festival-card.theme-midautumn .festival-btn:hover { background: #d97706; }
+
+    /* 节日主题 - 重阳 */
+    .festival-card.theme-chongyang {
+      background: linear-gradient(145deg, #fff7ed 0%, #fdba74 100%);
+    }
+    .festival-card.theme-chongyang .festival-title { color: #ea580c; text-shadow: 0 2px 8px rgba(234,88,12,0.15); }
+    .festival-card.theme-chongyang .festival-name-display { color: #9a3412; }
+    .festival-card.theme-chongyang .festival-message { color: #7c2d12; }
+    .festival-card.theme-chongyang .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-chongyang .festival-wish-text { color: #9a3412; }
+    .festival-card.theme-chongyang .festival-btn { background: #f97316; color: #fff; }
+    .festival-card.theme-chongyang .festival-btn:hover { background: #ea580c; }
+
+    /* 节日主题 - 冬至 */
+    .festival-card.theme-dongzhi {
+      background: linear-gradient(145deg, #f0f9ff 0%, #7dd3fc 100%);
+    }
+    .festival-card.theme-dongzhi .festival-title { color: #0284c7; text-shadow: 0 2px 8px rgba(2,132,199,0.15); }
+    .festival-card.theme-dongzhi .festival-name-display { color: #075985; }
+    .festival-card.theme-dongzhi .festival-message { color: #0c4a6e; }
+    .festival-card.theme-dongzhi .festival-wish { background: rgba(255,255,255,0.5); }
+    .festival-card.theme-dongzhi .festival-wish-text { color: #075985; }
+    .festival-card.theme-dongzhi .festival-btn { background: #0ea5e9; color: #fff; }
+    .festival-card.theme-dongzhi .festival-btn:hover { background: #0284c7; }
+
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 20px 14px; }
+      h1 { font-size: 20px; margin-bottom: 20px; letter-spacing: 1px; }
+      .setup-card, .result-card, .birthday-card, .festival-card { padding: 20px; border-radius: 20px; }
+      .stat-value { font-size: 22px; }
+      .stats { gap: 10px; }
+      .stat-item { padding: 14px 8px; border-radius: 14px; }
+      .stat-label { font-size: 11px; }
+      .form-group input[type="date"],
+      .form-group input[type="number"],
+      .form-group input[type="text"] { padding: 14px; font-size: 16px; }
+      .btn { padding: 14px; font-size: 15px; }
+      .emoji-banner { font-size: 40px; }
+      .detail-stats { font-size: 13px; }
+      .quote { font-size: 13px; padding: 14px; }
+      .birthday-cake { font-size: 56px; }
+      .birthday-title { font-size: 26px; }
+      .birthday-name { font-size: 22px; }
+      .birthday-message { font-size: 14px; }
+      .birthday-wish-text { font-size: 14px; }
+      .festival-emoji { font-size: 56px; }
+      .festival-title { font-size: 26px; }
+      .festival-name-display { font-size: 16px; }
+      .festival-message { font-size: 14px; }
+      .festival-wish-text { font-size: 14px; }
+    }
+
+    @media (max-width: 360px) {
+      h1 { font-size: 18px; }
+      .stat-value { font-size: 20px; }
+      .birthday-title { font-size: 22px; }
+      .birthday-name { font-size: 20px; }
+      .festival-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="confettiContainer" class="confetti"></div>
+
+  <div class="container">
+    <h1>恭喜你又活过了一天</h1>
+
+    <div class="setup-card" id="setupCard">
+      <div class="form-group">
+        <label for="userName">你的名字</label>
+        <input type="text" id="userName" placeholder="请输入你的名字" maxlength="20">
+      </div>
+      <div class="form-group">
+        <label for="birthday">你的生日</label>
+        <input type="date" id="birthday">
+      </div>
+      <div class="form-group">
+        <label for="lifespan">预期寿命（岁）</label>
+        <input type="number" id="lifespan" value="80" min="80">
+        <p class="hint">默认80岁，只能往上调整哦</p>
+      </div>
+      <button class="btn btn-primary" id="saveBtn">开始计算</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="emoji-banner">🎉</div>
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-value" id="livedYears">0</div>
+          <div class="stat-label">已经活了（岁）</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="remainingDays">0</div>
+          <div class="stat-label">还剩（天）</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>人生进度</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="detail-stats">
+        <div>你已经度过了 <span id="livedDays">0</span> 天</div>
+        <div>预计总天数 <span id="totalDays">0</span> 天</div>
+        <div>距离 <span id="endYear">0</span> 年还有 <span id="remainingYears">0</span> 年</div>
+      </div>
+
+      <div class="quote" id="quote"></div>
+
+      <button class="btn btn-secondary" id="editBtn">修改设置</button>
+    </div>
+
+    <div class="birthday-card" id="birthdayCard">
+      <div class="birthday-content">
+        <div class="birthday-cake">🎂</div>
+        <div class="birthday-title">生日快乐！</div>
+        <div class="birthday-name" id="birthdayName"></div>
+        <div class="birthday-message">
+          今天是你的生日，<br>
+          又是崭新的一岁，<br>
+          愿未来的每一天都充满阳光与欢笑 ✨
+        </div>
+        <div class="birthday-wish">
+          <div class="birthday-wish-text" id="birthdayWish"></div>
+        </div>
+        <button class="btn birthday-btn" id="birthdayContinueBtn">看看我的人生进度</button>
+      </div>
+    </div>
+
+    <div class="festival-card" id="festivalCard">
+      <div class="festival-content">
+        <div class="festival-emoji" id="festivalEmoji">🎊</div>
+        <div class="festival-title" id="festivalTitle">节日快乐</div>
+        <div class="festival-name-display" id="festivalNameDisplay"></div>
+        <div class="festival-message" id="festivalMessage"></div>
+        <div class="festival-wish">
+          <div class="festival-wish-text" id="festivalWishText"></div>
+        </div>
+        <button class="btn festival-btn" id="festivalContinueBtn">看看我的人生进度</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: '逝者如斯夫，不舍昼夜。', author: '孔子' },
+      { text: '人生天地之间，若白驹之过隙，忽然而已。', author: '庄子' },
+      { text: '你热爱生命吗？那么别浪费时间，因为时间是组成生命的材料。', author: '富兰克林' },
+      { text: '盛年不重来，一日难再晨。及时当勉励，岁月不待人。', author: '陶渊明' },
+      { text: '生命不是要活得长久，而是要活得精彩。', author: '塞内卡' },
+      { text: '我们无法延长生命的长度，但可以拓展它的宽度。', author: '佚名' },
+      { text: '每一个不曾起舞的日子，都是对生命的辜负。', author: '尼采' },
+      { text: '时间是最公平的资源，每个人一天都只有24小时。', author: '佚名' }
+    ];
+
+    const birthdayWishes = [
+      '愿你眼中总有光芒，愿你活成自己想要的模样。新的一岁，愿所有美好如期而至。',
+      '生日快乐！愿你在未来的日子里，有诗有酒有远方，也有人陪你看细水长流。',
+      '新的一岁，愿你遍历山河，觉得人间值得。愿你所求皆如愿，所行化坦途。',
+      '愿你的快乐与岁月无关，愿你的纯真与经历无关。生日快乐，永远年轻！',
+      '愿你一生努力，一生被爱。想要的都拥有，得不到的都释怀。生日快乐！',
+      '新的一岁，愿你眼里有星辰，心中有山海。以梦为马，不负韶华。',
+      '愿你三冬暖，愿你春不寒。愿你天黑有灯，下雨有伞。愿你一路上有良人相伴。'
+    ];
+
+    const festivalConfig = {
+      '春节': {
+        emoji: '🧧',
+        theme: 'theme-spring',
+        title: '新春快乐',
+        messages: ['爆竹声中一岁除，春风送暖入屠苏。', '愿你新的一年，万象更新，前程似锦。'],
+        wishes: [
+          '新春佳节，愿你阖家欢乐，万事如意。新的一年，愿所有的美好都如约而至，所有的幸运都不期而遇。',
+          '瑞雪兆丰年，新春送吉祥。愿你新的一年里，事业蒸蒸日上，生活幸福美满。'
+        ]
+      },
+      '元宵节': {
+        emoji: '🏮',
+        theme: 'theme-lantern',
+        title: '元宵快乐',
+        messages: ['花灯如昼，月色婵娟。', '月圆人团圆，灯火阑珊处。'],
+        wishes: [
+          '元宵佳节，愿你人圆事圆花好月圆。愿这一盏盏花灯，照亮你前行的路，温暖你归家的心。',
+          '汤圆甜甜，祝福满满。愿你生活如汤圆般圆满，日子如花灯般绚烂。'
+        ]
+      },
+      '清明节': {
+        emoji: '🌿',
+        theme: 'theme-qingming',
+        title: '清明时节',
+        messages: ['清明时节雨纷纷，路上行人欲断魂。', '春风又绿江南岸，明月何时照我还。'],
+        wishes: [
+          '清明时节，愿你珍惜当下，感恩拥有。在缅怀中汲取力量，在春光中重新出发。',
+          '春和景明，万物生发。愿你如这春日一般，充满生机与希望，拥抱崭新的每一天。'
+        ]
+      },
+      '端午节': {
+        emoji: '🐲',
+        theme: 'theme-dragon',
+        title: '端午安康',
+        messages: ['龙舟竞渡，粽叶飘香。', '五月端阳，祛病除邪。'],
+        wishes: [
+          '端午佳节，愿你安康顺遂。愿生活的龙舟载着你乘风破浪，驶向幸福的彼岸。',
+          '粽叶飘香，思念绵长。愿你在这传统佳节里，感受到浓浓的温情与美好的祝福。'
+        ]
+      },
+      '七夕节': {
+        emoji: '💕',
+        theme: 'theme-qixi',
+        title: '七夕快乐',
+        messages: ['两情若是久长时，又岂在朝朝暮暮。', '金风玉露一相逢，便胜却人间无数。'],
+        wishes: [
+          '七夕佳节，愿有情人终成眷属。愿你遇见对的人，携手走过漫长岁月，共赏星河璀璨。',
+          '愿你的爱情如牛郎织女般坚贞不渝，也愿你不只在七夕，每一天都被温柔以待。'
+        ]
+      },
+      '中秋节': {
+        emoji: '🌕',
+        theme: 'theme-midautumn',
+        title: '中秋快乐',
+        messages: ['但愿人长久，千里共婵娟。', '海上生明月，天涯共此时。'],
+        wishes: [
+          '中秋月圆，愿你阖家团圆，幸福美满。无论身在何方，愿这轮明月寄托你的思念与祝福。',
+          '月到中秋分外明，人到佳节倍思亲。愿你与所爱之人共享此刻美好，岁岁年年常相伴。'
+        ]
+      },
+      '重阳节': {
+        emoji: '🌼',
+        theme: 'theme-chongyang',
+        title: '重阳安康',
+        messages: ['遥知兄弟登高处，遍插茱萸少一人。', '九日登高望，苍苍远树低。'],
+        wishes: [
+          '重阳佳节，愿你登高望远，心旷神怡。愿岁月静好，愿你被时光温柔以待。',
+          '秋高气爽，丹桂飘香。愿你在这金秋时节，收获满满的幸福与健康。'
+        ]
+      },
+      '冬至': {
+        emoji: '❄️',
+        theme: 'theme-dongzhi',
+        title: '冬至快乐',
+        messages: ['天时人事日相催，冬至阳生春又来。', '冬至大如年，人间小团圆。'],
+        wishes: [
+          '冬至已至，春归有期。愿你在这个最长的夜里，有人陪、有温暖、有希望。',
+          '一碗热汤，一份团圆。愿冬至的阳光，照亮你来年的每一天。'
+        ]
+      }
+    };
+
+    // 2024-2044年传统节日公历日期查找表（基于农历计算）
+    const festivalDates = {
+      '2024-02-10': '春节', '2024-02-24': '元宵节', '2024-04-04': '清明节',
+      '2024-06-10': '端午节', '2024-08-10': '七夕节', '2024-09-17': '中秋节',
+      '2024-10-11': '重阳节', '2024-12-21': '冬至',
+      '2025-01-29': '春节', '2025-02-12': '元宵节', '2025-04-04': '清明节',
+      '2025-05-31': '端午节', '2025-08-29': '七夕节', '2025-10-06': '中秋节',
+      '2025-10-29': '重阳节', '2025-12-21': '冬至',
+      '2026-02-17': '春节', '2026-03-03': '元宵节', '2026-04-05': '清明节',
+      '2026-06-19': '端午节', '2026-08-19': '七夕节', '2026-09-25': '中秋节',
+      '2026-10-18': '重阳节', '2026-12-22': '冬至',
+      '2027-02-06': '春节', '2027-02-20': '元宵节', '2027-04-05': '清明节',
+      '2027-06-09': '端午节', '2027-08-08': '七夕节', '2027-09-15': '中秋节',
+      '2027-10-08': '重阳节', '2027-12-22': '冬至',
+      '2028-01-26': '春节', '2028-02-09': '元宵节', '2028-04-04': '清明节',
+      '2028-05-28': '端午节', '2028-08-26': '七夕节', '2028-10-03': '中秋节',
+      '2028-10-26': '重阳节', '2028-12-21': '冬至',
+      '2029-02-13': '春节', '2029-02-27': '元宵节', '2029-04-04': '清明节',
+      '2029-06-16': '端午节', '2029-08-24': '七夕节', '2029-09-22': '中秋节',
+      '2029-10-16': '重阳节', '2029-12-21': '冬至',
+      '2030-02-03': '春节', '2030-02-17': '元宵节', '2030-04-05': '清明节',
+      '2030-06-12': '端午节', '2030-08-13': '七夕节', '2030-09-12': '中秋节',
+      '2030-10-06': '重阳节', '2030-12-22': '冬至',
+      '2031-01-23': '春节', '2031-02-06': '元宵节', '2031-04-05': '清明节',
+      '2031-06-01': '端午节', '2031-08-20': '七夕节', '2031-10-01': '中秋节',
+      '2031-10-24': '重阳节', '2031-12-22': '冬至',
+      '2032-02-11': '春节', '2032-02-25': '元宵节', '2032-04-04': '清明节',
+      '2032-06-19': '端午节', '2032-08-07': '七夕节', '2032-09-19': '中秋节',
+      '2032-10-13': '重阳节', '2032-12-21': '冬至',
+      '2033-01-31': '春节', '2033-02-14': '元宵节', '2033-04-04': '清明节',
+      '2033-06-09': '端午节', '2033-08-26': '七夕节', '2033-10-08': '中秋节',
+      '2033-11-01': '重阳节', '2033-12-21': '冬至',
+      '2034-02-19': '春节', '2034-03-05': '元宵节', '2034-04-05': '清明节',
+      '2034-06-28': '端午节', '2034-08-16': '七夕节', '2034-09-28': '中秋节',
+      '2034-10-21': '重阳节', '2034-12-22': '冬至',
+      '2035-02-08': '春节', '2035-02-22': '元宵节', '2035-04-05': '清明节',
+      '2035-06-17': '端午节', '2035-08-06': '七夕节', '2035-09-17': '中秋节',
+      '2035-10-11': '重阳节', '2035-12-22': '冬至',
+      '2036-01-28': '春节', '2036-02-11': '元宵节', '2036-04-04': '清明节',
+      '2036-06-05': '端午节', '2036-08-22': '七夕节', '2036-09-24': '中秋节',
+      '2036-10-17': '重阳节', '2036-12-21': '冬至',
+      '2037-02-15': '春节', '2037-03-01': '元宵节', '2037-04-05': '清明节',
+      '2037-06-24': '端午节', '2037-08-12': '七夕节', '2037-10-04': '中秋节',
+      '2037-10-28': '重阳节', '2037-12-22': '冬至',
+      '2038-02-04': '春节', '2038-02-18': '元宵节', '2038-04-05': '清明节',
+      '2038-06-14': '端午节', '2038-08-31': '七夕节', '2038-09-23': '中秋节',
+      '2038-10-17': '重阳节', '2038-12-22': '冬至',
+      '2039-01-24': '春节', '2039-02-07': '元宵节', '2039-04-04': '清明节',
+      '2039-06-03': '端午节', '2039-08-20': '七夕节', '2039-10-03': '中秋节',
+      '2039-10-27': '重阳节', '2039-12-21': '冬至',
+      '2040-02-12': '春节', '2040-02-26': '元宵节', '2040-04-04': '清明节',
+      '2040-06-21': '端午节', '2040-08-08': '七夕节', '2040-09-20': '中秋节',
+      '2040-10-14': '重阳节', '2040-12-21': '冬至',
+      '2041-02-01': '春节', '2041-02-15': '元宵节', '2041-04-04': '清明节',
+      '2041-06-10': '端午节', '2041-08-28': '七夕节', '2041-09-10': '中秋节',
+      '2041-10-04': '重阳节', '2041-12-21': '冬至',
+      '2042-02-19': '春节', '2042-03-05': '元宵节', '2042-04-04': '清明节',
+      '2042-06-29': '端午节', '2042-08-17': '七夕节', '2042-09-28': '中秋节',
+      '2042-10-22': '重阳节', '2042-12-22': '冬至',
+      '2043-02-08': '春节', '2043-02-22': '元宵节', '2043-04-05': '清明节',
+      '2043-06-18': '端午节', '2043-08-06': '七夕节', '2043-09-17': '中秋节',
+      '2043-10-11': '重阳节', '2043-12-22': '冬至',
+      '2044-01-28': '春节', '2044-02-11': '元宵节', '2044-04-04': '清明节',
+      '2044-06-06': '端午节', '2044-08-24': '七夕节', '2044-09-15': '中秋节',
+      '2044-10-09': '重阳节', '2044-12-21': '冬至'
+    };
+
+    const confettiColors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'];
+
+    const $ = id => document.getElementById(id);
+
+    function loadData() {
+      const data = localStorage.getItem('lifeCountdown');
+      if (data) {
+        const { name, birthday, lifespan } = JSON.parse(data);
+        $('userName').value = name || '';
+        $('birthday').value = birthday;
+        $('lifespan').value = lifespan;
+        showResult();
+      }
+    }
+
+    function saveData() {
+      const name = $('userName').value.trim();
+      const birthday = $('birthday').value;
+      const lifespan = parseInt($('lifespan').value, 10);
+      if (!name) { alert('请输入你的名字'); return false; }
+      if (!birthday) { alert('请选择你的生日'); return false; }
+      if (isNaN(lifespan) || lifespan < 80) { alert('预期寿命不能低于80岁'); return false; }
+      localStorage.setItem('lifeCountdown', JSON.stringify({ name, birthday, lifespan }));
+      return true;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isBirthdayToday(birthdayStr) {
+      const birth = new Date(birthdayStr);
+      const now = new Date();
+      return birth.getMonth() === now.getMonth() && birth.getDate() === now.getDate();
+    }
+
+    function getTodayFestival() {
+      return festivalDates[getTodayStr()] || null;
+    }
+
+    function createConfetti(colors) {
+      const container = $('confettiContainer');
+      container.innerHTML = '';
+      const useColors = colors || confettiColors;
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = useColors[Math.floor(Math.random() * useColors.length)];
+        piece.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        piece.style.animationDelay = Math.random() * 2 + 's';
+        piece.style.width = (Math.random() * 8 + 6) + 'px';
+        piece.style.height = (Math.random() * 8 + 6) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(piece);
+      }
+      setTimeout(() => { container.innerHTML = ''; }, 7000);
+    }
+
+    function showBirthdayCard(name) {
+      $('birthdayName').textContent = name + '，';
+      const wish = birthdayWishes[Math.floor(Math.random() * birthdayWishes.length)];
+      $('birthdayWish').textContent = wish;
+      hideAllCards();
+      $('birthdayCard').classList.add('active');
+      createConfetti();
+    }
+
+    function showFestivalCard(name, festivalName) {
+      const cfg = festivalConfig[festivalName];
+      if (!cfg) return false;
+
+      const card = $('festivalCard');
+      card.className = 'festival-card ' + cfg.theme;
+      $('festivalEmoji').textContent = cfg.emoji;
+      $('festivalTitle').textContent = cfg.title;
+      $('festivalNameDisplay').textContent = name ? name + '，今天是' + festivalName + '哦' : '今天是' + festivalName + '哦';
+      $('festivalMessage').textContent = cfg.messages[Math.floor(Math.random() * cfg.messages.length)];
+      $('festivalWishText').textContent = cfg.wishes[Math.floor(Math.random() * cfg.wishes.length)];
+
+      hideAllCards();
+      card.classList.add('active');
+      createConfetti(cfg.theme === 'theme-spring' ? ['#ff6b6b', '#feca57', '#ff9ff3', '#ff6b6b'] :
+                      cfg.theme === 'theme-lantern' ? ['#feca57', '#ff9f43', '#feca57'] :
+                      cfg.theme === 'theme-qingming' ? ['#48dbfb', '#54a0ff', '#00d2d3'] :
+                      cfg.theme === 'theme-dragon' ? ['#48dbfb', '#54a0ff', '#00d2d3'] :
+                      cfg.theme === 'theme-qixi' ? ['#ff9ff3', '#ff6b6b', '#feca57'] :
+                      cfg.theme === 'theme-midautumn' ? ['#feca57', '#ff9f43', '#feca57'] :
+                      cfg.theme === 'theme-chongyang' ? ['#ff9f43', '#feca57', '#ff9ff3'] :
+                      ['#48dbfb', '#54a0ff', '#00d2d3']);
+      return true;
+    }
+
+    function hideAllCards() {
+      $('setupCard').classList.add('hidden');
+      $('resultCard').classList.remove('active');
+      $('birthdayCard').classList.remove('active');
+      $('festivalCard').classList.remove('active');
+    }
+
+    function formatNumber(n) {
+      return n.toLocaleString('zh-CN');
+    }
+
+    function updateDisplay() {
+      const data = JSON.parse(localStorage.getItem('lifeCountdown'));
+      if (!data) return;
+
+      const birth = new Date(data.birthday);
+      const lifespan = data.lifespan;
+      const now = new Date();
+      const end = new Date(birth);
+      end.setFullYear(birth.getFullYear() + lifespan);
+
+      const livedMs = now - birth;
+      const totalMs = end - birth;
+      const remainingMs = end - now;
+
+      const livedDays = Math.floor(livedMs / (1000 * 60 * 60 * 24));
+      const totalDays = Math.floor(totalMs / (1000 * 60 * 60 * 24));
+      const remainingDays = Math.max(0, Math.floor(remainingMs / (1000 * 60 * 60 * 24)));
+
+      const livedYears = livedMs / (1000 * 60 * 60 * 24 * 365.25);
+      const remainingYears = Math.max(0, remainingMs / (1000 * 60 * 60 * 24 * 365.25));
+
+      const progress = Math.min(100, Math.max(0, (livedMs / totalMs) * 100));
+
+      $('livedYears').textContent = livedYears.toFixed(2);
+      $('remainingDays').textContent = formatNumber(remainingDays);
+      $('livedDays').textContent = formatNumber(livedDays);
+      $('totalDays').textContent = formatNumber(totalDays);
+      $('remainingYears').textContent = remainingYears.toFixed(2);
+      $('endYear').textContent = end.getFullYear();
+      $('progressPercent').textContent = progress.toFixed(1) + '%';
+      $('progressFill').style.width = progress + '%';
+
+      const q = quotes[Math.floor(Math.random() * quotes.length)];
+      $('quote').innerHTML = q.text + '<div class="quote-author">—— ' + q.author + '</div>';
+    }
+
+    function showResult() {
+      const data = JSON.parse(localStorage.getItem('lifeCountdown'));
+      if (!data) return;
+
+      const todayFestival = getTodayFestival();
+
+      // 优先级：生日 > 节日 > 正常页面
+      if (isBirthdayToday(data.birthday)) {
+        showBirthdayCard(data.name);
+      } else if (todayFestival) {
+        showFestivalCard(data.name, todayFestival);
+      } else {
+        hideAllCards();
+        $('resultCard').classList.add('active');
+        updateDisplay();
+      }
+    }
+
+    function showSetup() {
+      $('setupCard').classList.remove('hidden');
+      $('resultCard').classList.remove('active');
+      $('birthdayCard').classList.remove('active');
+      $('festivalCard').classList.remove('active');
+    }
+
+    $('saveBtn').addEventListener('click', () => { if (saveData()) showResult(); });
+    $('editBtn').addEventListener('click', () => { showSetup(); });
+    $('birthdayContinueBtn').addEventListener('click', () => { hideAllCards(); $('resultCard').classList.add('active'); updateDisplay(); });
+    $('festivalContinueBtn').addEventListener('click', () => { hideAllCards(); $('resultCard').classList.add('active'); updateDisplay(); });
+
+    $('lifespan').addEventListener('change', function () {
+      const v = parseInt(this.value, 10);
+      if (v < 80) this.value = 80;
+    });
+
+    loadData();
+
+    setInterval(() => {
+      if ($('resultCard').classList.contains('active')) updateDisplay();
+    }, 60000);
+  </script>
+</body>
+</html>
